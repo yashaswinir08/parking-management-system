@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Parking Management System — Live slot tracking, vehicle check-in, automated hourly billing, and parking history dashboard.">
+    <title>Parking Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <header class="app-header">
+        <div class="container header-inner">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+                        <path d="M9 17V7h4a3 3 0 0 1 0 6H9"></path>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>Parking Management System</h1>
+                    <p class="brand-subtitle">Live Lot Operations &amp; Automated Billing</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <span id="last-updated" class="sync-label">Connecting...</span>
+                <button id="btn-refresh" type="button" class="btn btn-secondary" title="Refresh live data">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                        <polyline points="21 3 21 9 15 9"></polyline>
+                    </svg>
+                    <span>Refresh</span>
+                </button>
+                <button id="btn-quick-checkin" type="button" class="btn btn-primary">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span>New Check-In</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <!-- Summary KPI Cards -->
+        <section class="kpi-grid" aria-label="Parking lot summary metrics">
+            <article class="kpi-card">
+                <div class="kpi-top">
+                    <span class="kpi-label">Total Slots</span>
+                    <span class="kpi-icon icon-slate" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                        </svg>
+                    </span>
+                </div>
+                <div id="kpi-total" class="kpi-value">--</div>
+                <div id="kpi-total-meta" class="kpi-meta">Across 3 configured zones</div>
+            </article>
+
+            <article class="kpi-card">
+                <div class="kpi-top">
+                    <span class="kpi-label">Available</span>
+                    <span class="kpi-icon icon-emerald" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </span>
+                </div>
+                <div id="kpi-available" class="kpi-value text-emerald">--</div>
+                <div id="kpi-available-meta" class="kpi-meta">Ready for immediate assignment</div>
+            </article>
+
+            <article class="kpi-card">
+                <div class="kpi-top">
+                    <span class="kpi-label">Occupied</span>
+                    <span class="kpi-icon icon-amber" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 17h14M6 12l2-5h8l2 5M4 17v2a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-2m10 0v2a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-2"></path>
+                        </svg>
+                    </span>
+                </div>
+                <div id="kpi-occupied" class="kpi-value text-amber">--</div>
+                <div id="kpi-occupied-meta" class="kpi-meta">Active parked vehicles</div>
+            </article>
+
+            <article class="kpi-card">
+                <div class="kpi-top">
+                    <span class="kpi-label">Revenue Today</span>
+                    <span class="kpi-icon icon-blue" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 4h12M6 9h12M13 4a5 5 0 0 1 0 10H6l7 7"></path>
+                        </svg>
+                    </span>
+                </div>
+                <div id="kpi-revenue" class="kpi-value text-blue">--</div>
+                <div id="kpi-revenue-meta" class="kpi-meta">0 completed check-outs today</div>
+            </article>
+        </section>
+
+        <!-- Zone Capacity Strip -->
+        <section id="zone-strip" class="zone-strip" aria-label="Parking zones overview"></section>
+
+        <!-- Primary Split Workspace -->
+        <section class="workspace-grid">
+            <!-- Left: Live Color-Coded Slot Grid -->
+            <div class="panel slots-panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Live Parking Slots</h2>
+                        <p class="panel-desc">Click an available slot to prefill check-in, or an occupied slot to bill &amp; check out.</p>
+                    </div>
+                    <div class="slot-legend" aria-label="Slot status legend">
+                        <span class="legend-item"><i class="dot dot-emerald"></i>Available</span>
+                        <span class="legend-item"><i class="dot dot-amber"></i>Occupied</span>
+                    </div>
+                </div>
+
+                <div class="filter-toolbar">
+                    <div class="filter-group" id="slot-zone-filters" role="group" aria-label="Filter slots by zone">
+                        <button type="button" class="filter-chip active" data-zone="ALL">All Zones</button>
+                        <button type="button" class="filter-chip" data-zone="2-Wheeler">2-Wheeler</button>
+                        <button type="button" class="filter-chip" data-zone="4-Wheeler">4-Wheeler</button>
+                        <button type="button" class="filter-chip" data-zone="EV Charging">EV Charging</button>
+                    </div>
+                    <div class="filter-group" id="slot-status-filters" role="group" aria-label="Filter slots by status">
+                        <button type="button" class="filter-chip active" data-status="ALL">All Status</button>
+                        <button type="button" class="filter-chip" data-status="AVAILABLE">Available</button>
+                        <button type="button" class="filter-chip" data-status="OCCUPIED">Occupied</button>
+                    </div>
+                </div>
+
+                <div id="slot-grid" class="slot-grid" aria-live="polite">
+                    <div class="empty-state">Loading parking slots...</div>
+                </div>
+            </div>
+
+            <!-- Right: Check-In / Check-Out Operations Panel -->
+            <aside class="panel ops-panel" id="operations-panel">
+                <div class="segmented-tabs ops-tabs" role="tablist" aria-label="Parking operations">
+                    <button id="tab-checkin" type="button" class="seg-tab active" role="tab" aria-selected="true" aria-controls="panel-checkin">
+                        Check-In
+                    </button>
+                    <button id="tab-checkout" type="button" class="seg-tab" role="tab" aria-selected="false" aria-controls="panel-checkout">
+                        Check-Out &amp; Bill
+                    </button>
+                </div>
+
+                <!-- Check-In Form -->
+                <div id="panel-checkin" class="tab-content active" role="tabpanel" aria-labelledby="tab-checkin">
+                    <p class="ops-helper">Auto-assigns the first available slot in the selected zone and stamps entry time.</p>
+
+                    <div id="checkin-alert" class="inline-alert" role="alert" hidden></div>
+
+                    <form id="checkin-form" novalidate>
+                        <div class="form-field">
+                            <label for="ci-vehicle">Vehicle Number</label>
+                            <input id="ci-vehicle" name="vehicleNumber" type="text" placeholder="e.g. KA05AB1234" maxlength="20" autocomplete="off" required>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="ci-owner">Owner Name</label>
+                            <input id="ci-owner" name="ownerName" type="text" placeholder="e.g. Priya Verma" maxlength="100" autocomplete="off" required>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="ci-phone">Phone Number</label>
+                            <input id="ci-phone" name="phone" type="tel" placeholder="e.g. 9876501234" maxlength="20" autocomplete="off" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label for="ci-zone">Parking Zone</label>
+                                <select id="ci-zone" name="zone" required>
+                                    <option value="2-Wheeler">2-Wheeler (₹20/hr)</option>
+                                    <option value="4-Wheeler" selected>4-Wheeler (₹50/hr)</option>
+                                    <option value="EV Charging">EV Charging (₹80/hr)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="ci-type">Vehicle Type</label>
+                                <select id="ci-type" name="vehicleType" required>
+                                    <option value="2-Wheeler">2-Wheeler</option>
+                                    <option value="4-Wheeler" selected>4-Wheeler</option>
+                                    <option value="EV Charging">EV Charging</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="zone-availability-hint" class="availability-hint"></div>
+
+                        <button id="btn-submit-checkin" type="submit" class="btn btn-primary btn-block">
+                            Assign Slot &amp; Check In
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Check-Out Form -->
+                <div id="panel-checkout" class="tab-content" role="tabpanel" aria-labelledby="tab-checkout" hidden>
+                    <p class="ops-helper">Search by vehicle number or slot code. Billing is <code>ceil(hours) × hourly rate</code> (min. 1 hour).</p>
+
+                    <div id="checkout-alert" class="inline-alert" role="alert" hidden></div>
+
+                    <form id="checkout-form" novalidate>
+                        <div class="form-field">
+                            <label for="co-identifier">Vehicle Number or Slot Code</label>
+                            <input id="co-identifier" name="identifier" type="text" placeholder="e.g. KA01MJ4821 or TW-01" maxlength="30" autocomplete="off" required>
+                        </div>
+
+                        <div id="checkout-quick-picks" class="quick-picks" aria-label="Quick select active vehicle"></div>
+
+                        <div id="checkout-preview" class="checkout-preview" hidden></div>
+
+                        <button id="btn-submit-checkout" type="submit" class="btn btn-amber btn-block">
+                            Complete Check-Out &amp; Record Payment
+                        </button>
+                    </form>
+
+                    <div id="last-receipt-banner" class="last-receipt-banner" hidden></div>
+                </div>
+            </aside>
+        </section>
+
+        <!-- Tickets & History Table -->
+        <section class="panel history-panel" aria-label="Parking tickets and history">
+            <div class="panel-header history-header">
+                <div>
+                    <h2>Tickets &amp; Parking History</h2>
+                    <p class="panel-desc">Real-time record of active parked vehicles and completed paid sessions.</p>
+                </div>
+                <div class="history-controls">
+                    <div class="search-box">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input id="ticket-search" type="search" placeholder="Search vehicle, slot, owner, or ticket..." aria-label="Search tickets">
+                    </div>
+
+                    <div class="segmented-tabs history-tabs" id="ticket-status-tabs" role="tablist" aria-label="Filter tickets by status">
+                        <button type="button" class="seg-tab active" data-ticket-status="ALL" role="tab" aria-selected="true">All</button>
+                        <button type="button" class="seg-tab" data-ticket-status="ACTIVE" role="tab" aria-selected="false">Active</button>
+                        <button type="button" class="seg-tab" data-ticket-status="COMPLETED" role="tab" aria-selected="false">Completed</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Ticket</th>
+                            <th>Vehicle</th>
+                            <th>Owner / Phone</th>
+                            <th>Slot &amp; Zone</th>
+                            <th>Entry Time</th>
+                            <th>Exit Time</th>
+                            <th>Duration / Fee</th>
+                            <th>Status</th>
+                            <th class="text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tickets-tbody">
+                        <tr>
+                            <td colspan="9" class="table-empty">Loading ticket history...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Printable Receipt Modal -->
+    <div id="receipt-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="receipt-title" hidden>
+        <div class="modal-card receipt-card">
+            <div class="modal-header no-print">
+                <h3 id="receipt-title">Payment Receipt</h3>
+                <button id="btn-close-receipt" type="button" class="icon-btn" aria-label="Close receipt">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div id="receipt-body" class="receipt-body"></div>
+            <div class="modal-footer no-print">
+                <button id="btn-print-receipt" type="button" class="btn btn-secondary">Print Receipt</button>
+                <button id="btn-done-receipt" type="button" class="btn btn-primary">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
