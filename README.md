@@ -10,3 +10,4 @@ Collaborative GitHub workflow mini project built with Java and Maven.
 - Feature branching and peer-reviewed Pull Requests into `main`
 - Pre-commit hook blocking secrets and formatting issues (`.githooks/pre-commit`)
 - Automated Maven build via GitHub Actions (`.github/workflows/ci.yml`)
+mvn -B package --file pom.xml
